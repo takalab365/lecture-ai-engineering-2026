@@ -71,16 +71,26 @@
 ```
 
 - 気づき・疑問：
-
+ logに出てきたusageを見ると、"inputTokens": 46, "outputTokens": 65だった。
 
 
 ## 宿題
 
 <!-- 基礎・実装・発展1・発展2の順に進め、できたところまで書いて提出します。 -->
 
-- どこまで進んだか：基礎 / 実装 / 発展1 / 発展2
+- どこまで進んだか：基礎
 - やったこと：
 - 基礎の記録（動作・公開範囲・構成・月額試算。実装・発展1・発展2 は下の欄に書きます）：
+    動作：  日本時間 2026-12-07 9:24 に「こんにちは」と入力し、回答をus.amazon.nova-lite-v1:0モデルが生成した。トークン数は入力 2、出力 29、合計 31、Lambda＋Bedrockの時間は 2579.98 msだった。
+    公開範囲：　URLを知っていれば誰でもログイン画面までは開けるが、メールアドレスとパスワードでログインする必要がある。ログイン後、AIとチャットできるような作りとし、誰でも無制限に使えないように公開範囲を絞っている。また、新規ユーザがメールアドレスを登録してログインできるようになるわけではなく、事前にterraform.tfvars の allowed_emails に書いたアドレスのみがログインできる。ログインせずに APIを直接呼ぶと HTTP/2 401 で弾かれる。
+    構成：
+      画面の配信（CloudFront）：aws_cloudfront_distribution.website
+      画面ファイルの保存（S3）：aws_s3_bucket.website
+      利用者の認証（Cognito）：aws_cognito_user_pool.chatbot
+      API の入口（API Gateway）：aws_api_gateway_rest_api.chatbot
+      アプリの処理（Lambda）：aws_lambda_function.chat
+      回答の生成（Bedrock）：aws_iam_role_policy.chat_lambda_bedrock（呼ぶ許可）、aws_lambda_function.chatの環境変数 MODEL_ID（モデルの指定）
+      ログ（CloudWatch Logs）：aws_cloudwatch_log_group.chat_lambda
 - AI ツールを使った箇所と、自分で確かめた範囲：
 - 気づき・疑問：
 
